@@ -100,3 +100,52 @@ Al apagar `mongo2`, `mongo1` toma el mando en 10 s.
 Al reiniciar `mongo2`, vuelve como secundario.
 
 ![Recuperación](capturas/seccion3/s3-recuperacion.png)
+
+## Sección IV del examen: Resuelve el caso de sharding en MongoDB
+
+### Levantar el clúster
+
+```bash
+docker compose -f docker-compose-sharding.yml up -d
+```
+
+### Inicializar los replica sets
+
+```bash
+docker exec cfg mongosh --quiet --eval 'rs.initiate({_id:"cfg",members:[{_id:0,host:"cfg:27017"}]})'
+docker exec shard1 mongosh --quiet --eval 'rs.initiate({_id:"shard1",members:[{_id:0,host:"shard1:27017"}]})'
+docker exec shard2 mongosh --quiet --eval 'rs.initiate({_id:"shard2",members:[{_id:0,host:"shard2:27017"}]})'
+```
+
+### Registrar los shards y repartir ventas
+
+```bash
+docker exec -i mongos mongosh --quiet < scripts/sharding-init.js
+docker exec -i mongos mongosh --quiet < scripts/sharding-data.js
+```
+
+### Ver la distribución
+
+```bash
+docker exec mongos mongosh --quiet farmabajio --eval 'db.ventas.getShardDistribution()'
+```
+
+### Apagar el clúster
+
+```bash
+docker compose -f docker-compose-sharding.yml down
+```
+
+## Capturas de la Sección IV
+
+El clúster reconoce los dos shards.
+
+![Shards](capturas/seccion4/cluster.png)
+
+Total y documentos por shard.
+
+![Distribución](capturas/seccion4/distribucion.png)
+
+Consulta por folio y consulta por sucursal.
+
+![Consultas](capturas/seccion4/consultas.png)
